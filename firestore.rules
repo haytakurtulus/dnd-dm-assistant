@@ -1,0 +1,137 @@
+rules_version = '2';
+
+// D&D DM Asistanı — Firestore Güvenlik Kuralları (M0)
+// Firebase Console > Firestore Database > Kurallar (Rules) sekmesine yapıştırıp "Yayınla" deyin.
+//
+// Temel fikir:
+//  - DM: e-posta/şifre ile giriş yapan kullanıcı. Lobiyi o oluşturur (lobbies/{code}.dmId == uid).
+//  - Oyuncu: anonim giriş. Lobiye katılınca lobbies/{code}/players/{uid} belgesi oluşur;
+//    "lobi üyesi" olmak bu belgenin var olması demektir.
+//  - dmSecrets alt koleksiyonunu YALNIZCA DM okuyup yazabilir.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailUser() {
+      return signedIn() && request.auth.token.firebase.sign_in_provider == 'password';
+    }
+
+    function lobbyData(code) {
+      return get(/databases/$(database)/documents/lobbies/$(code)).data;
+    }
+
+    function isDm(code) {
+      return signedIn() && lobbyData(code).dmId == request.auth.uid;
+    }
+
+    function isMember(code) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/lobbies/$(code)/players/$(request.auth.uid));
+    }
+
+    function canReadLobby(code) {
+      return isDm(code) || isMember(code);
+    }
+
+    // Base64 resim alanı yoksa/boşsa ya da en fazla ~200 KB ise geçerli.
+    // (128x128 PNG en kötü durumda ~90 KB Base64 eder; bu sınır 1 MB belge limitine karşı emniyet payıdır.)
+    function imageOk(data, field) {
+      return !(field in data) || data[field] == null
+        || (data[field] is string && data[field].size() <= 200000);
+    }
+
+    function onlyChanges(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+
+    match /lobbies/{code} {
+      // Oyuncunun katılmadan önce kodun var olup olmadığını kontrol edebilmesi için
+      // giriş yapmış herkes tek bir lobi belgesini okuyabilir (listeleyemez).
+      allow get: if signedIn();
+      // DM kendi lobilerini listeleyebilir (sorgu whereEqualTo("dmId", uid) içermeli).
+      allow list: if signedIn() && resource.data.dmId == request.auth.uid;
+      allow create: if isEmailUser() && request.resource.data.dmId == request.auth.uid;
+      allow update: if signedIn() && resource.data.dmId == request.auth.uid
+        && request.resource.data.dmId == resource.data.dmId;
+      allow delete: if signedIn() && resource.data.dmId == request.auth.uid;
+
+      match /players/{playerId} {
+        allow read: if canReadLobby(code);
+        // Oyuncu yalnızca kendi uid'siyle ve lobi kapalı değilken katılabilir.
+        allow create: if signedIn() && request.auth.uid == playerId
+          && lobbyData(code).status != 'CLOSED';
+        allow update, delete: if signedIn() && (request.auth.uid == playerId || isDm(code));
+      }
+
+      match /characters/{characterId} {
+        allow read: if canReadLobby(code);
+        allow create: if imageOk(request.resource.data, 'avatarBase64') && (isDm(code)
+          || (isMember(code) && request.resource.data.ownerPlayerId == request.auth.uid));
+        allow update: if imageOk(request.resource.data, 'avatarBase64') && (isDm(code)
+          || (isMember(code) && (
+                // kendi karakterini güncelleyebilir
+                (resource.data.ownerPlayerId == request.auth.uid
+                  && request.resource.data.ownerPlayerId == request.auth.uid)
+                // sahipsiz bir karakteri kendine atayabilir
+                || (resource.data.ownerPlayerId == null
+                  && request.resource.data.ownerPlayerId == request.auth.uid)
+             )));
+        allow delete: if isDm(code);
+      }
+
+      match /maps/{mapId} {
+        allow read: if canReadLobby(code);
+        allow create, delete: if isDm(code);
+        // DM her şeyi değiştirebilir. Oyuncu yalnızca "tokens" alanında ve
+        // yalnızca kendi uid'si anahtarlı tokenı değiştirebilir (onDragEnd).
+        allow update: if isDm(code)
+          || (isMember(code)
+              && onlyChanges(['tokens'])
+              && request.resource.data.tokens.diff(resource.data.tokens)
+                   .affectedKeys().hasOnly([request.auth.uid]));
+
+        match /dmSecrets/{cellKey} {
+          allow read, write: if isDm(code);
+        }
+      }
+
+      // Oturum günlüğü: yalnızca DM.
+      match /log/{entryId} {
+        allow read, write: if isDm(code);
+      }
+
+      // Özel karolar (Base64). DM yükler, lobidekiler okur.
+      // Her karo ayrı belgede tutulur; tek belge ~200 KB'ı geçemez.
+      match /customTiles/{tileId} {
+        allow read: if canReadLobby(code);
+        allow create, update: if isDm(code) && imageOk(request.resource.data, 'dataBase64');
+        allow delete: if isDm(code);
+      }
+
+      // Görselden harita: harita görseli (Base64 JPEG). Uygulama ~700 KB'a sıkıştırır.
+      match /mapImages/{imageId} {
+        allow read: if canReadLobby(code);
+        allow create, update: if isDm(code)
+          && request.resource.data.keys().hasOnly(['dataBase64'])
+          && request.resource.data.dataBase64 is string
+          && request.resource.data.dataBase64.size() <= 750000;
+        allow delete: if isDm(code);
+      }
+
+      match /diceRequests/{requestId} {
+        // Oyuncu sorgusu whereEqualTo("targetPlayerId", uid) içermeli.
+        allow read: if isDm(code)
+          || (signedIn() && resource.data.targetPlayerId == request.auth.uid);
+        allow create, delete: if isDm(code);
+        // Oyuncu yalnızca kendi isteğinin sonucunu/durumunu yazabilir.
+        allow update: if isDm(code)
+          || (signedIn() && resource.data.targetPlayerId == request.auth.uid
+              && onlyChanges(['status', 'resultValue', 'resultDetail']));
+      }
+    }
+  }
+}
