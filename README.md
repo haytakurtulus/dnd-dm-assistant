@@ -131,4 +131,4 @@ tools/                Karo üretme/aktarma ve yük testi betikleri (Python)
 Yaratık değerleri SRD 5.1'den alınmıştır (CC BY 4.0). Ayrıntılar ve kullanılan kütüphaneler:
 [`docs/LISANSLAR.md`](docs/LISANSLAR.md).
 
-Bu depo özeldir (private); kod ders projesi kapsamında geliştirilmektedir.
+
