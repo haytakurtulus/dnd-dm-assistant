@@ -1,15 +1,15 @@
 package com.example.dnddmasistani.ui.auth
 
+import com.example.dnddmasistani.ui.common.TavernButton
+import com.example.dnddmasistani.ui.common.TavernOutlinedButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -66,10 +66,10 @@ fun DmLoginScreen(
             if (state.isLoading) {
                 CircularProgressIndicator()
             } else {
-                Button(onClick = viewModel::signIn, modifier = Modifier.fillMaxWidth()) {
+                TavernButton(onClick = viewModel::signIn, modifier = Modifier.fillMaxWidth()) {
                     Text("Giriş Yap")
                 }
-                OutlinedButton(onClick = viewModel::register, modifier = Modifier.fillMaxWidth()) {
+                TavernOutlinedButton(onClick = viewModel::register, modifier = Modifier.fillMaxWidth()) {
                     Text("Yeni DM Hesabı Oluştur")
                 }
             }

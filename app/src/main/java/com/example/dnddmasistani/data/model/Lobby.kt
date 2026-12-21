@@ -19,7 +19,7 @@ data class Lobby(
     var activeMapId: String = "",
     @ServerTimestamp var createdAt: Timestamp? = null,
 
-    // ---- SPEC'e M0 ekleri ----
+    // ---- Veri modeli ekleri ----
     /** M6 SHOW_MESSAGE: DM'in oyuncu ekranlarında gösterdiği mesaj. */
     var broadcastMessage: String = "",
     /** Her yeni mesajda değişen kimlik; oyuncu aynı mesajı iki kez göstermesin diye. */

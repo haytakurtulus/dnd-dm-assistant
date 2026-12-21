@@ -1,5 +1,6 @@
 package com.example.dnddmasistani.ui.lobby
 
+import com.example.dnddmasistani.ui.common.TavernButton
 import android.Manifest
 import android.content.pm.PackageManager
 import android.util.Size
@@ -22,7 +23,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -103,7 +103,7 @@ fun QrScannerDialog(onResult: (String) -> Unit, onDismiss: () -> Unit) {
                         textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.bodyMedium
                     )
-                    Button(onClick = onDismiss) { Text("Vazgeç") }
+                    TavernButton(onClick = onDismiss) { Text("Vazgeç") }
                 }
             }
         }

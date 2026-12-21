@@ -1,5 +1,8 @@
 package com.example.dnddmasistani.ui.help
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import com.example.dnddmasistani.ui.common.tavernPanel
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -8,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -159,9 +161,11 @@ fun HelpScreen(onBack: () -> Unit) {
 @Composable
 private fun ExpandableHelpCard(card: HelpCard) {
     var expanded by rememberSaveable(card.title) { mutableStateOf(false) }
-    Card(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .tavernPanel()
             .clickable { expanded = !expanded }
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

@@ -17,13 +17,7 @@ local.properties
 # Firebase yapılandırması (her geliştirici kendi kopyasını app/ içine koyar)
 app/google-services.json
 
-# Alt ajan çalışma kopyaları
-.claude/worktrees/
-test-hesaplari.local.md
 tools/tile_preview/
 
 # Test APK dagitim klasoru
 dagitim/
-
-# IDE ayarlari
-.idea/

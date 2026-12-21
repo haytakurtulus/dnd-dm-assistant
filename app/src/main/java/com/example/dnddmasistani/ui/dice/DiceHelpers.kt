@@ -14,6 +14,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
+import com.example.dnddmasistani.data.model.DiceType
 import kotlin.math.sqrt
 
 /** Zar kaynağı değerleri (Room'daki DiceRollEntity.source). */
@@ -24,7 +25,15 @@ object DiceSource {
 }
 
 /** Zar isteği geldiğinde kısa-kısa titreşim. API 31+ için VibratorManager kullanılır. */
-fun vibrateAlert(context: Context) {
+fun vibrateAlert(context: Context) = vibratePattern(context, longArrayOf(0, 300, 150, 300)) // bekle, titre, bekle, titre
+
+/** Doğal 20: uzayan "zafer" titreşimi. Doğal 1: iki sert, kısa darbe. */
+fun vibrateCritical(context: Context, success: Boolean) = vibratePattern(
+    context,
+    if (success) longArrayOf(0, 60, 60, 60, 60, 350) else longArrayOf(0, 250, 120, 250)
+)
+
+private fun vibratePattern(context: Context, pattern: LongArray) {
     val vibrator: Vibrator? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         context.getSystemService(VibratorManager::class.java)?.defaultVibrator
     } else {
@@ -33,7 +42,6 @@ fun vibrateAlert(context: Context) {
     }
     if (vibrator == null || !vibrator.hasVibrator()) return
 
-    val pattern = longArrayOf(0, 300, 150, 300) // bekle, titre, bekle, titre
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
         vibrator.vibrate(VibrationEffect.createWaveform(pattern, -1))
     } else {
@@ -129,6 +137,14 @@ data class RollBreakdown(
     val mode: RollMode = RollMode.NORMAL
 ) {
     val total: Int get() = faces.sum() + statMod + profBonus
+
+    /** Tek d20 atışında zarın kendi yüzü (değiştiriciler hariç); diğer atışlarda null. */
+    val natural: Int?
+        get() = if (diceType == DiceType.D20 && count == 1 && faces.size == 1) faces[0] else null
+
+    /** Doğal 20 (kritik başarı) / doğal 1 (kritik başarısızlık). */
+    val isNat20: Boolean get() = natural == 20
+    val isNat1: Boolean get() = natural == 1
 
     /** Kısa gösterim: "1d20+3" (değiştirici + yetkinlik birlikte). */
     val notation: String

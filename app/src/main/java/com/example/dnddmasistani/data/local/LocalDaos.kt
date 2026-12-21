@@ -7,7 +7,7 @@ import androidx.room.Query
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
-/** M2 — Harita kütüphanesi sorguları. Sahibi: map-tile-agent. */
+/** M2 — Harita kütüphanesi sorguları. */
 @Dao
 interface LocalMapDao {
     @Query("SELECT * FROM local_maps ORDER BY updatedAt DESC")
@@ -26,7 +26,7 @@ interface LocalMapDao {
     suspend fun deleteById(id: String)
 }
 
-/** M3 — Özel karolar. Sahibi: map-tile-agent. */
+/** M3 — Özel karolar. */
 @Dao
 interface CustomTileDao {
     @Query("SELECT * FROM custom_tiles ORDER BY createdAt DESC")
@@ -39,7 +39,7 @@ interface CustomTileDao {
     suspend fun deleteById(id: String)
 }
 
-/** M8 — Zar geçmişi. Sahibi: player-dice-agent. */
+/** M8 — Zar geçmişi. */
 @Dao
 interface DiceRollDao {
     @Query("SELECT * FROM dice_rolls ORDER BY createdAt DESC LIMIT 50")

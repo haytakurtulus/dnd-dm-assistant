@@ -1,7 +1,23 @@
 package com.example.dnddmasistani.ui.dice
 
+import androidx.compose.material.icons.filled.Send
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.Icons
+import com.example.dnddmasistani.ui.common.EmptyState
+import com.example.dnddmasistani.ui.common.TavernButton
+import com.example.dnddmasistani.ui.common.TavernOutlinedButton
 import android.app.Application
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import com.example.dnddmasistani.ui.theme.GoldBright
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,13 +34,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
@@ -233,22 +247,65 @@ private fun RollPanel(state: DiceUiState, vm: DiceViewModel) {
 
     // Büyük sonuç kutusu + kısa animasyon (atılırken küçülüp büyür)
     val scale by animateFloatAsState(if (state.rolling) 0.85f else 1f, label = "diceScale")
+    // Doğal 20 / doğal 1: kutu altın parlar ya da kırmızı sarsılır, telefon titrer.
+    val last = state.lastBreakdown?.takeIf { !state.rolling }
+    val nat20 = last?.isNat20 == true
+    val nat1 = last?.isNat1 == true
+    val context = LocalContext.current
+    val pulse = remember { Animatable(1f) }
+    val shake = remember { Animatable(0f) }
+    LaunchedEffect(last) {
+        if (last == null) return@LaunchedEffect
+        if (last.isNat20) {
+            vibrateCritical(context, success = true)
+            pulse.snapTo(1f)
+            pulse.animateTo(1.12f, tween(140))
+            pulse.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = 300f))
+        } else if (last.isNat1) {
+            vibrateCritical(context, success = false)
+            for (x in listOf(-18f, 16f, -12f, 9f, -5f, 0f)) shake.animateTo(x, tween(45))
+        }
+    }
+    val boxColor = when {
+        nat20 -> Color(0xFF4A3412)
+        nat1 -> Color(0xFF4E1E22)
+        else -> MaterialTheme.colorScheme.primaryContainer
+    }
+    val borderColor = when {
+        nat20 -> GoldBright
+        nat1 -> Color(0xFFD57B78)
+        else -> Color.Transparent
+    }
     Surface(
         shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.primaryContainer,
+        color = boxColor,
+        border = BorderStroke(if (nat20 || nat1) 2.dp else 0.dp, borderColor),
         modifier = Modifier
             .fillMaxWidth()
             .height(180.dp)
-            .graphicsLayer { scaleX = scale; scaleY = scale }
+            .graphicsLayer {
+                scaleX = scale * pulse.value
+                scaleY = scale * pulse.value
+                translationX = shake.value * density
+            }
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
+            if (nat20 || nat1) {
+                Text(
+                    if (nat20) "KRİTİK BAŞARI · DOĞAL 20" else "KRİTİK BAŞARISIZLIK · DOĞAL 1",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = borderColor,
+                    textAlign = TextAlign.Center
+                )
+            }
             Text(
                 text = state.displayValue?.toString() ?: "?",
                 fontSize = 96.sp,
                 style = MaterialTheme.typography.displayLarge,
+                color = if (nat20) GoldBright else LocalContentColor.current,
                 textAlign = TextAlign.Center
             )
             val detail = state.lastBreakdown?.takeIf { !state.rolling }?.detail
@@ -267,7 +324,7 @@ private fun RollPanel(state: DiceUiState, vm: DiceViewModel) {
         state.effectiveCount, dice, emptyList(), statMod = state.statMod, profBonus = state.profBonus,
         mode = state.effectiveMode
     ).notation
-    Button(
+    TavernButton(
         onClick = { vm.roll(DiceSource.VIRTUAL) },
         enabled = !state.rolling,
         modifier = Modifier
@@ -297,7 +354,7 @@ private fun RollPanel(state: DiceUiState, vm: DiceViewModel) {
             singleLine = true,
             modifier = Modifier.weight(1f)
         )
-        OutlinedButton(
+        TavernOutlinedButton(
             onClick = { if (vm.submitManual(manual)) manual = "" },
             modifier = Modifier
                 .padding(top = 8.dp)
@@ -311,7 +368,7 @@ private fun RollPanel(state: DiceUiState, vm: DiceViewModel) {
         if (state.history.isNotEmpty()) TextButton(onClick = vm::clearHistory) { Text("Temizle") }
     }
     if (state.history.isEmpty()) {
-        Text("Henüz zar atılmadı.")
+        EmptyState(Icons.Filled.Star, "Henüz zar atılmadı", "Düğmeye bas ya da telefonu salla.")
     } else {
         state.history.take(15).forEach { roll ->
             val sourceText = when (roll.source) {
@@ -345,7 +402,7 @@ private fun Stepper(
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Text(label, style = MaterialTheme.typography.labelLarge)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            OutlinedButton(onClick = onMinus, enabled = enabled, modifier = Modifier.size(44.dp),
+            TavernOutlinedButton(onClick = onMinus, enabled = enabled, modifier = Modifier.size(44.dp),
                 contentPadding = PaddingValues(0.dp)) { Text("−", fontSize = 20.sp) }
             Text(
                 value,
@@ -353,7 +410,7 @@ private fun Stepper(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.width(52.dp)
             )
-            OutlinedButton(onClick = onPlus, enabled = enabled, modifier = Modifier.size(44.dp),
+            TavernOutlinedButton(onClick = onPlus, enabled = enabled, modifier = Modifier.size(44.dp),
                 contentPadding = PaddingValues(0.dp)) { Text("+", fontSize = 20.sp) }
         }
     }
@@ -432,7 +489,7 @@ private fun DmRequestsTab(state: DiceUiState, vm: DiceViewModel) {
         )
     }
     formError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-    Button(
+    TavernButton(
         onClick = {
             val error = vm.sendRequest(playerId, dice, reason, dc, timeout)
             formError = error
@@ -447,7 +504,7 @@ private fun DmRequestsTab(state: DiceUiState, vm: DiceViewModel) {
 
     Text("Gönderilen istekler", style = MaterialTheme.typography.titleMedium)
     if (state.requests.isEmpty()) {
-        Text("Henüz istek gönderilmedi.")
+        EmptyState(Icons.Filled.Send, "Henüz istek gönderilmedi", "Bir oyuncu ve zar seç; sonuç burada görünür.")
     }
     state.requests.forEach { req ->
         val playerName = state.players.firstOrNull { it.id == req.targetPlayerId }?.displayName

@@ -1,5 +1,12 @@
 package com.example.dnddmasistani.ui.map
 
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.Icons
+import com.example.dnddmasistani.ui.common.EmptyState
+import com.example.dnddmasistani.ui.common.TavernAlertDialog
+import com.example.dnddmasistani.ui.common.tavernPanel
+import com.example.dnddmasistani.ui.common.TavernButton
+import com.example.dnddmasistani.ui.common.TavernOutlinedButton
 import android.app.Application
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,10 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
@@ -34,6 +37,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.dnddmasistani.data.model.GameMap
 import com.example.dnddmasistani.data.repository.LocalMapRepository
 import com.example.dnddmasistani.data.repository.SampleAdventure
+import com.example.dnddmasistani.data.repository.TutorialMaps
 import com.example.dnddmasistani.ui.common.AppScaffold
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -41,7 +45,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-// SAHİBİ: map-tile-agent (M2 Harita listesi)
+// M2 Harita listesi
 
 /** M2 — Harita listesinin durumu. Veriyi LocalMapRepository (Room) sağlar. */
 class MapListViewModel(app: Application) : AndroidViewModel(app) {
@@ -68,6 +72,11 @@ class MapListViewModel(app: Application) : AndroidViewModel(app) {
     fun addSampleAdventure() {
         viewModelScope.launch { SampleAdventure.maps().forEach { repository.saveMap(it) } }
     }
+
+    /** İki eğitim haritasını kütüphaneye ekler (varsa ilk hâline döndürür). */
+    fun addTutorialMaps() {
+        viewModelScope.launch { TutorialMaps.maps().forEach { repository.saveMap(it) } }
+    }
 }
 
 /** M2 — Harita listesi: oluştur, aç, kopyala, sil. */
@@ -84,23 +93,29 @@ fun MapListScreen(
 
     AppScaffold(title = "Haritalarım", onBack = onBack) { modifier ->
         Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Button(onClick = { showNewDialog = true }, modifier = Modifier.fillMaxWidth()) {
+            TavernButton(onClick = { showNewDialog = true }, modifier = Modifier.fillMaxWidth()) {
                 Text("Yeni Harita")
             }
-            OutlinedButton(onClick = onImportImage, modifier = Modifier.fillMaxWidth()) {
+            TavernOutlinedButton(onClick = onImportImage, modifier = Modifier.fillMaxWidth()) {
                 Text("Görselden Harita")
             }
-            OutlinedButton(onClick = viewModel::addSampleAdventure, modifier = Modifier.fillMaxWidth()) {
+            TavernOutlinedButton(onClick = viewModel::addSampleAdventure, modifier = Modifier.fillMaxWidth()) {
                 Text("Örnek Macerayı Ekle (2 harita)")
+            }
+            TavernOutlinedButton(onClick = viewModel::addTutorialMaps, modifier = Modifier.fillMaxWidth()) {
+                Text("Eğitim Haritalarını Ekle (2 harita)")
             }
 
             if (maps.isEmpty()) {
-                Text("Henüz harita yok. \"Yeni Harita\" ile ilk haritanı oluştur.")
+                EmptyState(
+                    Icons.Filled.Place, "Henüz harita yok",
+                    "\"Yeni Harita\" ile ilk haritanı çiz ya da örnek macerayı ekle."
+                )
             }
 
             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(maps, key = { it.id }) { map ->
-                    Card(modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.fillMaxWidth().tavernPanel()) {
                         Column(Modifier.padding(12.dp)) {
                             Text(map.title.ifBlank { "(İsimsiz)" }, style = MaterialTheme.typography.titleMedium)
                             Text(
@@ -130,7 +145,7 @@ fun MapListScreen(
     }
 
     mapToDelete?.let { map ->
-        AlertDialog(
+        TavernAlertDialog(
             onDismissRequest = { mapToDelete = null },
             title = { Text("Harita silinsin mi?") },
             text = { Text("\"${map.title}\" haritası kalıcı olarak silinecek.") },
@@ -154,7 +169,7 @@ private fun NewMapDialog(onDismiss: () -> Unit, onCreate: (title: String, width:
     val range = GameMap.MIN_SIZE.toFloat()..GameMap.MAX_SIZE.toFloat()
     val steps = GameMap.MAX_SIZE - GameMap.MIN_SIZE - 1
 
-    AlertDialog(
+    TavernAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Yeni Harita") },
         text = {

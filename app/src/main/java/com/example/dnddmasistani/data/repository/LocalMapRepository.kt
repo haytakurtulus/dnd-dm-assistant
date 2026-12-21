@@ -16,7 +16,7 @@ import java.util.UUID
  *
  * SÖZLEŞME: M4 (lobi) bu sınıfın observeMaps() ve getMap() fonksiyonlarını kullanarak
  * DM'in seçtiği haritayı Firestore'daki lobiye kopyalar. Bu iki fonksiyonun imzası
- * değiştirilmemeli. Sahibi: map-tile-agent (yeni fonksiyon ekleyebilir).
+ * değiştirilmemeli.
  */
 class LocalMapRepository(private val context: Context) {
 

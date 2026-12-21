@@ -1,15 +1,13 @@
 # D&D DM Asistanı
 
 Aynı odada, yüz yüze **Dungeons & Dragons** oynayan yeni başlayan gruplar (1 Zindan Efendisi + 2-5 oyuncu) için
-Türkçe bir Android yardımcı uygulaması.
+Türkçe bir Android yardımcı uygulaması. Kotlin + Jetpack Compose ile yazılmış bir mobil programlama dersi projesidir.
 
 Uygulama oyunu oynamaz, oyunu **yönetir**: harita, sis, sıra, zar ve temel kurallar telefonda takip edilir;
-hikâye, kararlar ve rol yapma masada kalır. DM ile oyuncular farklı ekranlar görür (asimetrik tasarım):
-DM her şeyi görür ve yönetir, oyuncu yalnızca keşfettiğini görür ve kendi karakterini oynar.
+hikâye, kararlar ve rol yapma masada kalır. DM her şeyi görür ve yönetir, oyuncu yalnızca keşfettiğini görür.
 
-> Atatürk Üniversitesi Bilgisayar Mühendisliği — Mobil Programlama dersi projesi (2026-2027 Güz).
-
----
+> **Bu depoda Firebase yapılandırması yoktur.** Derlemek için kendi ücretsiz Firebase projeni bağlaman gerekir:
+> [Kurulum](#kurulum) (yaklaşık 10 dakika).
 
 ## Ekran görüntüleri
 
@@ -17,118 +15,114 @@ DM her şeyi görür ve yönetir, oyuncu yalnızca keşfettiğini görür ve ken
 |:---:|:---:|:---:|
 | <img src="docs/ekran/01_ana_sayfa.png" width="240"> | <img src="docs/ekran/02_lobi.png" width="240"> | <img src="docs/ekran/03_qr.png" width="240"> |
 
-| Oyun masası (DM) | Hazır NPC şablonları | İnisiyatif sırası |
+| Oyun masası (DM) | Hazır NPC şablonları | Harita editörü |
 |:---:|:---:|:---:|
-| <img src="docs/ekran/04_dm_masa.png" width="240"> | <img src="docs/ekran/06_npc_sablonlari.png" width="240"> | <img src="docs/ekran/07_inisiyatif.png" width="240"> |
+| <img src="docs/ekran/04_dm_masa.png" width="240"> | <img src="docs/ekran/06_npc_sablonlari.png" width="240"> | <img src="docs/ekran/05_mahzen_editor.png" width="240"> |
 
-**Görselden harita:** hazır bir harita görseli seçilir, ızgara oturtulur, duvarlar boyanır.
-
-| Izgarayı oturtma | Görünmez duvarları boyama | Masada (otomatik görüş) |
+| Duvar boyama | İnisiyatif sırası | Zarlar |
 |:---:|:---:|:---:|
-| <img src="docs/ekran/05_gorsel_hizalama.png" width="240"> | <img src="docs/ekran/05b_duvar_boyama.png" width="240"> | <img src="docs/ekran/04b_gorsel_harita_masa.png" width="240"> |
-
-| Tanınmış bir macera haritası* | Masada | Zarlar |
-|:---:|:---:|:---:|
-| <img src="docs/ekran/10_cragmaw_hizalama.png" width="240"> | <img src="docs/ekran/11_cragmaw_masa.png" width="240"> | <img src="docs/ekran/08_zar_istegi.png" width="240"> |
-
-<sub>* Cragmaw Hideout haritası © Wizards of the Coast (çizim: Mike Schley). Yalnızca "hazır bir harita da
-kullanılabilir" göstermek için denendi; görsel bu depoda ve uygulamada yer almaz.</sub>
-
----
+| <img src="docs/ekran/05b_duvar_boyama.png" width="240"> | <img src="docs/ekran/07_inisiyatif.png" width="240"> | <img src="docs/ekran/08_zar_istegi.png" width="240"> |
 
 ## Özellikler
 
 **Harita**
-- Karo kütüphanesi (zemin, duvar, kapı, su, orman, eşya) ve galeriden özel karo içe aktarma.
-- Harita editörü: karo koyma, karo üstüne eşya, döndürme, sürükleyerek boyama, başlangıç noktası.
-- **Görselden harita:** hazır bir harita görselini ızgaraya oturt, görünmez duvar/kapı kareleri işaretle.
-- Haritalar arası geçiş noktaları: oyuncu kapıya gelince DM onaylar, masa sonraki haritaya geçer.
+- Hazır karo kütüphanesi (zemin, duvar, kapı, su, orman, eşya) ve galeriden özel karo.
+- Harita editörü: karo koyma, üstüne eşya, döndürme, sürükleyerek boyama, başlangıç noktası.
+- Görselden harita: hazır bir harita görselini ızgaraya oturt, görünmez duvar ve kapıları işaretle.
+- Haritalar arası geçiş ve iki hazır eğitim haritası.
 
 **Oyun masası**
-- Gerçek zamanlı senkron (Firestore): tokenlar sürüklenir, herkes aynı anda görür.
-- Sis: DM kareleri dokunarak açar; ya da **otomatik görüş** (6 kare, duvar ve kapı arkası görünmez, grup ortak görür).
-- DM'e özel gizli katman: gizli notlar, görünmez NPC'ler, "oyuncu şu kareye girince" tetikleyicileri.
-- Hazır NPC şablonları (SRD 5.1): can ve AC otomatik gelir; can çubuğu yalnızca DM'de görünür.
-
-**Kurallar (yönlendirmeden)**
-- Savaş modu ve sıra kilidi: savaşta oyuncu yalnızca kendi sırasında hareket eder; sırası gelenin portresi herkesin ekranında.
-- Hız sınırı (5-10-5 çapraz kuralı), duvara bırakmama, durum etkileri (Yere Düşmüş, Bilinçsiz ...).
-- İnisiyatif: herkes için tek tuşla atış ve sıralama.
+- Gerçek zamanlı token senkronu.
+- Sis: DM elle açar ya da otomatik görüş kullanılır (6 kare; duvar ve kapı arkası görünmez).
+- DM'e özel gizli notlar, gizli NPC'ler ve "oyuncu bu kareye girince" tetikleyicileri.
+- Hazır NPC şablonları (SRD 5.1).
+- Savaş modu, sıra kilidi, inisiyatif ve hız sınırı (5-10-5 çapraz kuralı).
 
 **Zar ve karakter**
-- Sanal zar (d4-d20, çoklu zar, avantaj/dezavantaj), karakter kâğıdından yetenek değiştiricisi ve yetkinlik bonusu.
-- **Telefonu sallayarak zar atma** (ivmeölçer), fiziksel zar sonucunu elle girme.
-- DM'den oyuncuya **zar isteği**: gizli zorluk (DC), süre, **titreşimli** uyarı.
-- Türkçe karakter kâğıdı, avatar, durum etiketleri ve açıklamaları; oturum günlüğü.
+- d4-d20, çoklu zar, avantaj/dezavantaj; **telefonu sallayarak zar atma**.
+- DM'den oyuncuya gizli zorluklu (DC), titreşimli zar isteği.
+- Türkçe karakter kâğıdı, hazır avatarlar, durum etiketleri.
 
-**Lobi**
-- 6 haneli kodla ya da **QR kodu kamerayla okutarak** katılma (CameraX + ML Kit, cihaz üstünde).
-
----
+**Lobi:** 6 haneli kodla ya da QR kodunu kamerayla okutarak katılma.
 
 ## Teknoloji
 
 | Katman | Seçim |
 |---|---|
 | Dil / arayüz | Kotlin, Jetpack Compose, Material 3 |
-| Mimari | Düz MVVM: `Screen` + `ViewModel` + `StateFlow` + `Repository` |
-| Bulut | Firebase Authentication (DM: e-posta/şifre, oyuncu: anonim), Cloud Firestore (ücretsiz Spark planı) |
-| Yerel | Room (harita kütüphanesi, zar geçmişi), dosya sistemi (karo ve harita görselleri) |
-| Donanım | Kamera (QR, galeri), ivmeölçer (sallayarak zar), titreşim (zar isteği, sıra) |
+| Mimari | MVVM: `Screen` + `ViewModel` + `StateFlow` + `Repository` |
+| Bulut | Firebase Authentication, Cloud Firestore (ücretsiz Spark planı) |
+| Yerel | Room, dosya sistemi |
+| Donanım | Kamera (CameraX + ML Kit), ivmeölçer, titreşim |
 
-Tasarım kararları:
-- **Kota koruması:** token sürüklenirken Firestore'a yazılmaz; yalnızca parmak kalkınca tek yazma yapılır.
-- **Sunucu kodu yok:** tetikleyiciler, harita geçişleri ve otomatik görüş DM cihazında hesaplanır
-  (Cloud Functions ve Firebase Storage kullanılmaz; görseller Base64 olarak küçük Firestore belgelerinde taşınır).
-- Erişim `firestore.rules` ile sınırlanır: gizli notları yalnızca DM okur, oyuncu yalnızca kendi tokenını taşır.
+- **Kota koruması:** token sürüklenirken Firestore'a yazılmaz; parmak kalkınca tek yazma yapılır.
+- **Sunucu kodu yok:** tetikleyiciler ve otomatik görüş DM cihazında hesaplanır. Cloud Functions ve Firebase Storage
+  kullanılmaz; görseller küçük Firestore belgelerinde Base64 olarak taşınır.
+- Erişim [`firestore.rules`](firestore.rules) ile sınırlanır.
 
----
+## Kurulum
 
-## Derleme ve çalıştırma
+Gerekenler: güncel Android Studio, internet bağlantısı, Android 7.0 (API 24) ve üstü bir cihaz ya da emülatör.
+JDK'yı ayrıca kurman gerekmez; Gradle gereken sürümü (25) indirir.
 
-Gerekenler: Android Studio (güncel sürüm), JDK 17+, Android 7.0 (API 24) ve üstü bir cihaz ya da emülatör.
+### 1. Firebase projesini hazırla
 
-1. Firebase konsolunda bir proje oluştur, Android uygulaması ekle (paket adı: `com.example.dnddmasistani`).
-2. **Authentication:** "E-posta/Şifre" ve "Anonim" giriş yöntemlerini aç.
-3. **Firestore** veritabanını oluştur; `firestore.rules` dosyasının içeriğini "Kurallar" sekmesine yapıştırıp yayınla.
-4. İndirdiğin `google-services.json` dosyasını `app/` klasörüne koy (bu dosya depoya eklenmez).
-5. Projeyi Android Studio'da aç ve çalıştır, ya da:
-   ```
-   ./gradlew assembleDebug
-   ./gradlew testDebugUnitTest
-   ```
+1. [Firebase konsolu](https://console.firebase.google.com) → **Proje ekle** (Google Analytics gerekmez).
+2. Proje sayfasında Android simgesi → paket adı **`com.example.dnddmasistani`** → uygulamayı kaydet.
+3. İndirilen `google-services.json` dosyasını **`app/`** klasörüne koy.
+4. **Authentication → Sign-in method:** "E-posta/Şifre" ve "Anonim" girişlerini aç.
+5. **Firestore Database → Veritabanı oluştur** (üretim modu, sana yakın bir bölge).
+6. **Firestore → Kurallar:** `firestore.rules` dosyasının tamamını yapıştır → **Yayınla**.
 
-Hızlı deneme: DM olarak kayıt ol → **Haritalarım → Örnek Macerayı Ekle** → **Lobi Oluştur** → haritayı
-masaya koy → ikinci cihazda **Oyuncu** → kodu yaz ya da QR'ı okut.
+Ücretsiz Spark planı yeterlidir, kredi kartı gerekmez.
 
----
+> `google-services.json` dosyasını depoya **ekleme**; `.gitignore` onu zaten dışarıda tutar. Herkese açık durursa
+> başkaları senin kotanı kullanabilir.
+
+### 2. Derle ve çalıştır
+
+Projeyi Android Studio'da aç, Gradle eşitlemesi bitince ▶ **Run** de. Komut satırından:
+
+```
+./gradlew assembleDebug        # Windows: gradlew.bat assembleDebug
+./gradlew testDebugUnitTest
+```
+
+APK: `app/build/outputs/apk/debug/app-debug.apk`
+
+### 3. İlk oyun
+
+1. **DM:** Zindan Efendisi → e-posta ve şifre yaz → **Yeni DM Hesabı Oluştur**.
+2. **Haritalarım → Eğitim Haritalarını Ekle (2 harita)**.
+3. **Lobi Oluştur / Devam Et → Yeni Lobi Oluştur** → listeden bir haritada **Masaya Koy**.
+4. **Oyuncu** (ikinci cihaz): Oyuncu → kodu yaz ya da **QR Okut** → karakterini oluştur → **Oyun Masası**.
+
+### Sık karşılaşılan sorunlar
+
+| Belirti | Çözüm |
+|---|---|
+| `File google-services.json is missing` | Dosya `app/` klasöründe değil (1. bölüm, 3. adım) |
+| Hesap açılmıyor ya da oyuncu katılamıyor | E-posta/Şifre ve Anonim girişleri kapalı (4. adım) |
+| `PERMISSION_DENIED` ya da veriler gelmiyor | Firestore kuralları yayınlanmamış (6. adım) |
 
 ## Proje yapısı
 
 ```
 app/src/main/java/com/example/dnddmasistani/
 ├── data/
-│   ├── model/        Ortak veri sınıfları ve kurallar (CombatRules, Vision, NpcTemplates ...)
+│   ├── model/        Veri sınıfları ve kurallar (CombatRules, Vision, NpcTemplates ...)
 │   ├── repository/   Firestore ve Room erişimi
 │   ├── local/        Room veritabanı
-│   └── tiles/        Karo ve harita görseli yükleme
-├── navigation/       Ekran adresleri ve gezinme
-└── ui/
-    ├── map/, tiles/  Karo kütüphanesi, harita editörü, görselden harita
-    ├── lobby/        Lobi, QR
-    ├── board/, gm/   Oyun masası, sis, DM gizli paneli, tetikleyiciler
-    ├── character/    Karakter kâğıdı
-    ├── dice/         Zar ve zar istekleri
-    └── help/         İnisiyatif ve yardım
+│   ├── avatar/       Avatar görselleri
+│   └── tiles/        Karo ve harita görselleri
+├── navigation/       Ekranlar arası gezinme
+└── ui/               Ekranlar ve ViewModel'ler (lobby, board, gm, map, tiles, dice, character, help ...)
+app/src/main/assets/  Karo, NPC ve avatar görselleri
 firestore.rules       Firestore güvenlik kuralları
-tools/                Karo üretme/aktarma ve yük testi betikleri (Python)
+tools/                Görsel hazırlama betikleri (Python)
 ```
-
----
 
 ## Lisanslar
 
-Yaratık değerleri SRD 5.1'den alınmıştır (CC BY 4.0). Ayrıntılar ve kullanılan kütüphaneler:
-[`docs/LISANSLAR.md`](docs/LISANSLAR.md).
-
-
+Yaratık değerleri SRD 5.1'den alınmıştır (CC BY 4.0). Yazı tipi, görseller ve kütüphaneler:
+[`docs/LISANSLAR.md`](docs/LISANSLAR.md). Wizards of the Coast ile bağlantılı değildir.

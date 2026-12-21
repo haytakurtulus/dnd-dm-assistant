@@ -8,8 +8,9 @@ import androidx.compose.ui.graphics.asImageBitmap
 
 /**
  * Hazır NPC şablonlarının isteğe bağlı token görselleri: `assets/npc/<şablon id>.png` (ör. npc/goblin.png).
- * Dosya yoksa null döner ve token baş harfle çizilir. SD ile üretilen görseller bu klasöre konunca
- * kod değişikliği olmadan masada görünür. (Resmi D&D görselleri telifli olduğu için kullanılmaz.)
+ * Dosya yoksa null döner ve token baş harfle çizilir. Görseller `tools/make_npc_tokens.py` ile hazırlanır;
+ * bu klasöre konunca kod değişikliği olmadan masada ve "Hazır yaratıklar" listesinde görünür.
+ * (Resmi D&D görselleri telifli olduğu için kullanılmaz.)
  */
 object NpcImages {
     private val cache = LruCache<String, ImageBitmap>(64)

@@ -22,7 +22,7 @@ data class DiceRequest(
     var resultValue: Int? = null,
     /** Sonucun dökümü, ör. "d20: 13 + Bilgelik +2 = 15" (oyuncu yazar, DM görür). */
     var resultDetail: String? = null,
-    /** SPEC'e ek: sıralama ve süre hesabı için oluşturulma zamanı. */
+    /** Veri modeli eki: sıralama ve süre hesabı için oluşturulma zamanı. */
     @ServerTimestamp var createdAt: Timestamp? = null
 )
 

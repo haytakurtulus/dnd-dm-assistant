@@ -1,5 +1,6 @@
 package com.example.dnddmasistani.ui.tiles
 
+import com.example.dnddmasistani.ui.common.TavernButton
 import android.app.Application
 import android.graphics.Bitmap
 import android.net.Uri
@@ -17,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
@@ -52,7 +52,7 @@ import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import java.util.UUID
 
-// SAHİBİ: map-tile-agent (M3 — Özel karo içe aktarma + 1:1 kare kırpma)
+// M3 — Özel karo içe aktarma + 1:1 kare kırpma
 
 /** Ekranın tüm durumu. Kırpma alanı (cropX, cropY, cropSize) görselin KENDİ piksel koordinatındadır. */
 data class TileImportState(
@@ -168,7 +168,7 @@ fun TileImportScreen(onBack: () -> Unit, viewModel: TileImportViewModel = viewMo
             modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Button(
+            TavernButton(
                 onClick = { galleryLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                 modifier = Modifier.fillMaxWidth()
             ) { Text("Galeriden Seç") }
@@ -206,7 +206,7 @@ fun TileImportScreen(onBack: () -> Unit, viewModel: TileImportViewModel = viewMo
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
-                Button(
+                TavernButton(
                     onClick = {
                         viewModel.save {
                             Toast.makeText(context, "Karo kaydedildi.", Toast.LENGTH_SHORT).show()

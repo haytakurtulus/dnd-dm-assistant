@@ -1,5 +1,6 @@
 package com.example.dnddmasistani.ui.gm
 
+import com.example.dnddmasistani.ui.common.TavernButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,7 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -139,7 +139,7 @@ fun SessionLogScreen(lobbyCode: String, onBack: () -> Unit) {
                     label = { Text("Not ekle (ör. Hancı ejderhadan bahsetti)") },
                     modifier = Modifier.weight(1f)
                 )
-                Button(onClick = { vm.addNote(note); note = "" }, enabled = note.isNotBlank()) { Text("Ekle") }
+                TavernButton(onClick = { vm.addNote(note); note = "" }, enabled = note.isNotBlank()) { Text("Ekle") }
             }
             state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             val lines = state.lines

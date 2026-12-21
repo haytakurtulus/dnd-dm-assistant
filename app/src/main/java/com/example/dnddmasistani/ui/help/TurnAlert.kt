@@ -1,6 +1,6 @@
 package com.example.dnddmasistani.ui.help
 
-import androidx.compose.material3.AlertDialog
+import com.example.dnddmasistani.ui.common.TavernAlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -33,8 +33,7 @@ fun TurnAlert(lobbyCode: String, onOpenBoard: (() -> Unit)?) {
     var lobby by remember { mutableStateOf<Lobby?>(null) }
     var myCharacterId by remember { mutableStateOf<String?>(null) }
     var show by remember { mutableStateOf(false) }
-    // Aynı tur için iki kez uyarma: "turnSerial" anahtarıyla hatırla
-    var notifiedTurn by remember { mutableStateOf<Int?>(null) }
+    val memoryKey = "$lobbyCode/$uid"
 
     LaunchedEffect(lobbyCode) {
         LobbyRepository().observeLobby(lobbyCode).catch { }.collect { lobby = it }
@@ -46,8 +45,10 @@ fun TurnAlert(lobbyCode: String, onOpenBoard: (() -> Unit)?) {
     val l = lobby
     val myTurn = l != null && l.combatActive && CombatRules.isTurnOf(l, myCharacterId)
     LaunchedEffect(myTurn, l?.turnSerial) {
-        if (myTurn && notifiedTurn != l?.turnSerial) {
-            notifiedTurn = l?.turnSerial
+        // Aynı tur için iki kez uyarma. Hafıza ekranlar arasında ortak: menüdeki pencereden "Masaya Git"
+        // denince masa ekranındaki TurnAlert aynı tur için yeniden çıkmaz.
+        if (myTurn && l != null && !TurnAlertMemory.alreadyNotified(memoryKey, l.turnSerial)) {
+            TurnAlertMemory.remember(memoryKey, l.turnSerial)
             vibrateAlert(context)
             show = true
         }
@@ -55,7 +56,7 @@ fun TurnAlert(lobbyCode: String, onOpenBoard: (() -> Unit)?) {
     }
 
     if (!show) return
-    AlertDialog(
+    TavernAlertDialog(
         onDismissRequest = { show = false },
         title = { Text("Sıra sende!") },
         text = { Text("Savaşta sıra sana geldi. Masada tokenını hızın kadar hareket ettirebilirsin.") },
@@ -70,4 +71,11 @@ fun TurnAlert(lobbyCode: String, onOpenBoard: (() -> Unit)?) {
             { TextButton(onClick = { show = false }) { Text("Sonra") } }
         } else null
     )
+}
+
+/** Hangi lobide hangi tur için uyarı gösterildiği (uygulama açık kaldıkça). */
+private object TurnAlertMemory {
+    private val notified = mutableMapOf<String, Any?>()
+    fun alreadyNotified(key: String, turn: Any?): Boolean = key in notified && notified[key] == turn
+    fun remember(key: String, turn: Any?) { notified[key] = turn }
 }

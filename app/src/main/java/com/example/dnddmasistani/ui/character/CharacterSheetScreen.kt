@@ -1,5 +1,12 @@
 package com.example.dnddmasistani.ui.character
 
+import androidx.compose.material.icons.filled.Face
+import androidx.compose.material.icons.Icons
+import com.example.dnddmasistani.ui.common.EmptyState
+import com.example.dnddmasistani.ui.common.TavernAlertDialog
+import com.example.dnddmasistani.ui.common.tavernPanel
+import com.example.dnddmasistani.ui.common.TavernButton
+import com.example.dnddmasistani.ui.common.TavernOutlinedButton
 import android.Manifest
 import android.app.Application
 import android.content.pm.PackageManager
@@ -23,8 +30,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -32,7 +37,6 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -128,9 +132,11 @@ fun CharacterSheetScreen(lobbyCode: String, characterId: String, onBack: () -> U
                 state.loading -> CircularProgressIndicator()
 
                 state.noCharacter -> {
-                    Text("Henüz karakterin yok.", style = MaterialTheme.typography.titleMedium)
-                    Text("İstersen kendi karakterini şimdi oluşturabilirsin.")
-                    Button(onClick = vm::startCreating, modifier = Modifier.fillMaxWidth()) {
+                    EmptyState(
+                        Icons.Filled.Face, "Henüz karakterin yok",
+                        "DM sana bir karakter atayabilir ya da kendi karakterini şimdi oluşturabilirsin."
+                    )
+                    TavernButton(onClick = vm::startCreating, modifier = Modifier.fillMaxWidth()) {
                         Text("Karakter Oluştur")
                     }
                 }
@@ -151,7 +157,7 @@ fun CharacterSheetScreen(lobbyCode: String, characterId: String, onBack: () -> U
 
                     SheetFormSection(state, onChange = vm::onFormChange)
 
-                    Button(
+                    TavernButton(
                         onClick = vm::save,
                         enabled = !state.saving,
                         modifier = Modifier
@@ -187,7 +193,7 @@ fun CharacterSheetScreen(lobbyCode: String, characterId: String, onBack: () -> U
 @Composable
 private fun SummaryCard(state: CharacterUiState) {
     val c = state.character ?: return
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Column(Modifier.fillMaxWidth().tavernPanel()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(c.name, style = MaterialTheme.typography.headlineSmall)
             Text("${c.charClass.ifBlank { "Sınıf yok" }} • Seviye ${c.level} • Zırh Sınıfı (AC): ${c.ac}")
@@ -270,7 +276,7 @@ private fun ConditionsSection(current: List<String>, isDm: Boolean, onToggle: (S
         TextButton(onClick = { showAll = true }) { Text("Tüm durumlar ne demek?") }
     }
     if (showAll) {
-        AlertDialog(
+        TavernAlertDialog(
             onDismissRequest = { showAll = false },
             title = { Text("Durumlar") },
             text = {
@@ -389,7 +395,7 @@ private fun AvatarSection(base64: String?, onPickBuiltIn: (String) -> Unit, onPi
             } else {
                 Text("Avatar yok. Masada baş harfli daire görünür.", modifier = Modifier.weight(1f))
             }
-            OutlinedButton(onClick = onPick) {
+            TavernOutlinedButton(onClick = onPick) {
                 Text(if (image == null) "Galeriden Seç" else "Değiştir")
             }
         }
@@ -441,7 +447,7 @@ private fun PhotoSection(path: String?, version: Long, onTake: () -> Unit) {
                 modifier = Modifier.fillMaxWidth()
             )
         }
-        OutlinedButton(onClick = onTake, modifier = Modifier.fillMaxWidth()) {
+        TavernOutlinedButton(onClick = onTake, modifier = Modifier.fillMaxWidth()) {
             Text(if (path == null) "Kâğıdın Fotoğrafını Çek" else "Fotoğrafı Yenile")
         }
     }

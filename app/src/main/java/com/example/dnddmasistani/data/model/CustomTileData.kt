@@ -5,7 +5,7 @@ import com.google.firebase.firestore.DocumentId
 /**
  * Firestore: lobbies/{lobbyCode}/customTiles/{tileId}
  *
- * SPEC'e M0 eki. Firebase Storage kullanamadığımız (Spark planı) için DM'in
+ * Veri modeli eki. Firebase Storage kullanamadığımız (Spark planı) için DM'in
  * içe aktardığı özel karolar oyunculara küçük (128x128 WEBP/PNG) Base64 metin
  * olarak bu koleksiyonla gönderilir. Belge kimliği, "custom/<uuid>" tileAssetId'sindeki
  * <uuid> kısmıdır. Oyuncu cihazı indirip yerel dosyaya yazar (bkz. TileImages).

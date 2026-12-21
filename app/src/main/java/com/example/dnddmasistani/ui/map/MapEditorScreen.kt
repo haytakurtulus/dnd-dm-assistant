@@ -1,5 +1,7 @@
 package com.example.dnddmasistani.ui.map
 
+import com.example.dnddmasistani.ui.common.TavernAlertDialog
+import com.example.dnddmasistani.ui.common.TavernOutlinedButton
 import android.app.Application
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -28,13 +30,11 @@ import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -90,7 +90,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-// SAHİBİ: map-tile-agent (M2 Harita editörü)
+// M2 Harita editörü
 
 /** Izgaraya dokununca ne olacağı. */
 enum class EditorTool { KARO, SILGI, DONDUR, BASLANGIC, GECIS }
@@ -302,8 +302,8 @@ fun MapEditorScreen(mapId: String, onBack: () -> Unit, viewModel: MapEditorViewM
                 Modifier.padding(horizontal = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                OutlinedButton(onClick = { cellDp = (cellDp - 8).coerceAtLeast(16) }) { Text("Uzaklaş (-)") }
-                OutlinedButton(onClick = { cellDp = (cellDp + 8).coerceAtMost(96) }) { Text("Yakınlaş (+)") }
+                TavernOutlinedButton(onClick = { cellDp = (cellDp - 8).coerceAtLeast(16) }) { Text("Uzaklaş (-)") }
+                TavernOutlinedButton(onClick = { cellDp = (cellDp + 8).coerceAtMost(96) }) { Text("Yakınlaş (+)") }
             }
 
             // Izgara alanı: kalan yüksekliği doldurur
@@ -340,7 +340,7 @@ fun MapEditorScreen(mapId: String, onBack: () -> Unit, viewModel: MapEditorViewM
     val maps by viewModel.otherMaps.collectAsStateWithLifecycle()
     state.pickExitFor?.let { key ->
         val targets = maps.filter { it.id != state.id }
-        AlertDialog(
+        TavernAlertDialog(
             onDismissRequest = viewModel::closeExitPicker,
             title = { Text("Geçiş: hangi haritaya?") },
             text = {
@@ -366,7 +366,7 @@ fun MapEditorScreen(mapId: String, onBack: () -> Unit, viewModel: MapEditorViewM
     }
 
     if (confirmExit) {
-        AlertDialog(
+        TavernAlertDialog(
             onDismissRequest = { confirmExit = false },
             title = { Text("Kaydedilmemiş değişiklikler var") },
             text = { Text("Çıkmadan önce haritayı kaydetmek ister misin?") },

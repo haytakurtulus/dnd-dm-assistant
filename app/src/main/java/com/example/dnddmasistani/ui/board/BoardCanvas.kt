@@ -12,7 +12,14 @@ import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector2D
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.VectorConverter
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -59,6 +66,7 @@ import com.example.dnddmasistani.data.model.cellKey
 import com.example.dnddmasistani.data.tiles.TileImages
 import com.example.dnddmasistani.data.tiles.MapImages
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import kotlin.math.floor
@@ -160,6 +168,20 @@ fun BoardCanvas(
             else !(!isDm && t.type == TokenType.NPC && map.tiles[cellKey(t.x, t.y)]?.isRevealed != true) // sisteki NPC
         }
     }
+    // Token kayması: konum değişince token yeni yerine ~0,2 sn'de kayar (yalnızca çizim; Firestore'a dokunmaz).
+    val slideAnims = remember { mutableStateMapOf<String, Animatable<Offset, AnimationVector2D>>() }
+    val animScope = rememberCoroutineScope()
+    LaunchedEffect(slots) {
+        slideAnims.keys.retainAll(slots.keys)
+        for ((id, slot) in slots) {
+            val a = slideAnims[id]
+            if (a == null) {
+                slideAnims[id] = Animatable(slot.center, Offset.VectorConverter)
+            } else if (a.targetValue != slot.center) {
+                launch { a.animateTo(slot.center, tween(220, easing = FastOutSlowInEasing)) }
+            }
+        }
+    }
     val avatarImages = remember(avatars) { avatars.mapValues { AvatarImages.decode(it.value) } }
     // Hazır şablondan eklenen NPC'lerin isteğe bağlı görselleri (assets/npc/<id>.png; yoksa baş harf)
     val npcImages = remember(map.tokens) {
@@ -256,6 +278,14 @@ fun BoardCanvas(
                                 // Menzil / duvar / boş kare kontrolünü ViewModel yapar ve sebebini söyler;
                                 // geçersizse token eski yerinde kalır (Firestore'a yazılmaz).
                                 if (nx != token.x || ny != token.y) curOnDrop(tokenId, nx, ny)
+                            }
+                            // Bırakılan token parmağın olduğu yerden kareye kayar (geçersizse eski karesine döner).
+                            val dropFrom = dragPos
+                            slideAnims[tokenId]?.let { a ->
+                                animScope.launch {
+                                    a.snapTo(dropFrom)
+                                    curSlots[tokenId]?.let { a.animateTo(it.center, tween(220, easing = FastOutSlowInEasing)) }
+                                }
                             }
                             dragId = null
                         }
@@ -413,7 +443,7 @@ fun BoardCanvas(
                 if (id == dragId) continue // sürüklenen token en üstte ayrıca çizilir
                 val token = map.tokens[id] ?: continue
                 drawToken(
-                    textMeasurer, token, slot.center, slot.size,
+                    textMeasurer, token, slideAnims[id]?.value ?: slot.center, slot.size,
                     avatar = token.refId?.let { avatarImages[it] } ?: token.templateId?.let { npcImages[it] },
                     mine = id == myUid, faded = token.isHidden, showLabel = slot.alone,
                     down = (token.refId != null && token.refId in downCharacterIds) || token.isNpcDown(),

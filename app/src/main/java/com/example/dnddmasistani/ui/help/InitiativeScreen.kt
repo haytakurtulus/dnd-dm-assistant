@@ -1,5 +1,8 @@
 package com.example.dnddmasistani.ui.help
 
+import com.example.dnddmasistani.ui.common.TavernAlertDialog
+import com.example.dnddmasistani.ui.common.TavernButton
+import com.example.dnddmasistani.ui.common.TavernOutlinedButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -12,14 +15,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -112,7 +112,7 @@ fun InitiativeScreen(lobbyCode: String, onBack: () -> Unit) {
             // ---- Yalnızca DM ----
             if (state.isDm) {
                 var confirmRoll by remember { mutableStateOf(false) }
-                Button(
+                TavernButton(
                     onClick = { if (state.order.isEmpty()) vm.rollAll() else confirmRoll = true },
                     modifier = Modifier.fillMaxWidth()
                 ) { Text("Herkes İçin İnisiyatif At") }
@@ -121,12 +121,12 @@ fun InitiativeScreen(lobbyCode: String, onBack: () -> Unit) {
                     style = MaterialTheme.typography.bodySmall
                 )
                 if (confirmRoll) {
-                    AlertDialog(
+                    TavernAlertDialog(
                         onDismissRequest = { confirmRoll = false },
                         title = { Text("Yeni inisiyatif") },
                         text = { Text("Mevcut sıra silinip herkes için yeniden atılacak. Devam edilsin mi?") },
                         confirmButton = {
-                            Button(onClick = { confirmRoll = false; vm.rollAll() }) { Text("At") }
+                            TavernButton(onClick = { confirmRoll = false; vm.rollAll() }) { Text("At") }
                         },
                         dismissButton = { TextButton(onClick = { confirmRoll = false }) { Text("Vazgeç") } }
                     )
@@ -137,22 +137,22 @@ fun InitiativeScreen(lobbyCode: String, onBack: () -> Unit) {
                         "Savaş sürüyor: oyuncular yalnızca kendi sıralarında, hızları kadar hareket edebilir.",
                         style = MaterialTheme.typography.bodyMedium
                     )
-                    OutlinedButton(onClick = vm::toggleCombat, modifier = Modifier.fillMaxWidth()) {
+                    TavernOutlinedButton(onClick = vm::toggleCombat, modifier = Modifier.fillMaxWidth()) {
                         Text("Savaşı Bitir")
                     }
                 } else if (state.order.isNotEmpty()) {
-                    Button(onClick = vm::toggleCombat, modifier = Modifier.fillMaxWidth()) {
+                    TavernButton(onClick = vm::toggleCombat, modifier = Modifier.fillMaxWidth()) {
                         Text("Savaşı Başlat")
                     }
                 }
                 if (state.order.isNotEmpty()) {
-                    Button(
+                    TavernButton(
                         onClick = vm::nextTurn,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(56.dp)
                     ) { Text("Sonraki Tur") }
-                    OutlinedButton(onClick = vm::clearAll, modifier = Modifier.fillMaxWidth()) {
+                    TavernOutlinedButton(onClick = vm::clearAll, modifier = Modifier.fillMaxWidth()) {
                         Text("Listeyi Temizle")
                     }
                 }
@@ -184,7 +184,7 @@ fun InitiativeScreen(lobbyCode: String, onBack: () -> Unit) {
                         modifier = Modifier.weight(1f)
                     )
                 }
-                Button(onClick = vm::addEntry, modifier = Modifier.fillMaxWidth()) { Text("Ekle") }
+                TavernButton(onClick = vm::addEntry, modifier = Modifier.fillMaxWidth()) { Text("Ekle") }
             }
         }
     }

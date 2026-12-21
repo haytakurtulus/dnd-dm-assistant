@@ -87,7 +87,10 @@ object TileCatalog {
     private val turkishWords = mapOf(
         "tas" to "taş", "agac" to "ağaç", "calilik" to "çalılık", "sig" to "sığ",
         "tugla" to "tuğla", "ahsap" to "ahşap", "cift" to "çift", "fiski" to "fıçı",
-        "mesale" to "meşale", "sandik" to "sandık", "kalin" to "kalın", "esya" to "eşya", "kapi" to "kapı"
+        "mesale" to "meşale", "sandik" to "sandık", "kalin" to "kalın", "esya" to "eşya", "kapi" to "kapı",
+        "kok" to "kök", "kafatasi" to "kafatası", "parmaklik" to "parmaklık", "run" to "rün",
+        "bataklik" to "bataklık", "kul" to "kül", "curuk" to "çürük", "olu" to "ölü",
+        "orumcek" to "örümcek", "agi" to "ağı", "tasi" to "taşı"
     )
 
     /** "tas_01" -> "Taş 01" */

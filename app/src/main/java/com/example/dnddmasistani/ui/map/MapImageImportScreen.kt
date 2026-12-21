@@ -1,5 +1,7 @@
 package com.example.dnddmasistani.ui.map
 
+import com.example.dnddmasistani.ui.common.TavernButton
+import com.example.dnddmasistani.ui.common.TavernOutlinedButton
 import android.app.Application
 import android.graphics.Bitmap
 import android.net.Uri
@@ -14,9 +16,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
@@ -57,7 +57,7 @@ import kotlin.math.ceil
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-// SAHİBİ: map-tile-agent (M2 Görselden harita)
+// M2 Görselden harita
 
 /** Izgaranın görsel üzerindeki yeri; [originX], [originY] ve [cell] görselin kendi pikselidir. */
 data class MapImageImportState(
@@ -175,7 +175,7 @@ fun MapImageImportScreen(
         Column(modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             if (state.bitmap == null) {
                 Text("Kuşbakışı bir harita görseli seç. Üstüne ızgara gelir; sonraki adımda duvarları işaretlersin.")
-                Button(onClick = { pick() }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) {
+                TavernButton(onClick = { pick() }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) {
                     Text(if (state.busy) "Yükleniyor..." else "Galeriden Seç")
                 }
             } else {
@@ -192,10 +192,10 @@ fun MapImageImportScreen(
                 Text("Yükseklik: ${state.rows} kare", style = MaterialTheme.typography.labelLarge)
                 Slider(state.rows.toFloat(), { viewModel.setRows(it.roundToInt()) }, valueRange = range, steps = steps)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { viewModel.zoom(0.99f) }) { Text("−") }
-                    OutlinedButton(onClick = { viewModel.zoom(1.01f) }) { Text("+") }
-                    OutlinedButton(onClick = { viewModel.refit() }) { Text("Sığdır") }
-                    OutlinedButton(onClick = { pick() }) { Text("Değiştir") }
+                    TavernOutlinedButton(onClick = { viewModel.zoom(0.99f) }) { Text("−") }
+                    TavernOutlinedButton(onClick = { viewModel.zoom(1.01f) }) { Text("+") }
+                    TavernOutlinedButton(onClick = { viewModel.refit() }) { Text("Sığdır") }
+                    TavernOutlinedButton(onClick = { pick() }) { Text("Değiştir") }
                 }
                 OutlinedTextField(
                     value = state.title,
@@ -204,7 +204,7 @@ fun MapImageImportScreen(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
-                Button(onClick = { viewModel.save(onCreated) }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) {
+                TavernButton(onClick = { viewModel.save(onCreated) }, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) {
                     Text(if (state.busy) "Kaydediliyor..." else "Devam: Duvarları İşaretle")
                 }
             }

@@ -1,5 +1,10 @@
 package com.example.dnddmasistani.ui.lobby
 
+import androidx.compose.material.icons.filled.Home
+import com.example.dnddmasistani.ui.common.EmptyState
+import com.example.dnddmasistani.ui.common.TavernAlertDialog
+import com.example.dnddmasistani.ui.common.TavernButton
+import com.example.dnddmasistani.ui.common.TavernOutlinedButton
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,7 +22,11 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.CardDefaults
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import com.example.dnddmasistani.ui.common.tavernPanel
+import com.example.dnddmasistani.ui.theme.Cinzel
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -31,12 +40,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -99,7 +104,7 @@ fun LobbyHostScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             state.message?.let { msg ->
-                Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth().tavernPanel()) {
                     Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(msg, Modifier.weight(1f))
                         TextButton(onClick = vm::dismissMessage) { Text("Tamam") }
@@ -109,11 +114,14 @@ fun LobbyHostScreen(
 
             if (code == null) {
                 // ---------- Lobi listesi ----------
-                Button(onClick = vm::createLobby, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) {
+                TavernButton(onClick = vm::createLobby, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) {
                     Text("Yeni Lobi Oluştur")
                 }
                 Text("Önceki Lobilerim", style = MaterialTheme.typography.titleMedium)
-                if (state.myLobbies.isEmpty()) Text("Henüz lobi oluşturmadınız.")
+                if (state.myLobbies.isEmpty()) EmptyState(
+                    Icons.Filled.Home, "Henüz lobi yok",
+                    "Yukarıdaki \"Yeni Lobi Oluştur\" ile masanı kur; oyuncular 6 haneli kodla katılır."
+                )
                 state.myLobbies.forEach { lobby ->
                     LobbyListItem(lobby, onContinue = { vm.selectLobby(lobby.code) })
                 }
@@ -123,13 +131,7 @@ fun LobbyHostScreen(
                 val closed = lobby?.status == LobbyStatus.CLOSED
 
                 // Lobi kodu kartı: oyuncuların gireceği kod büyük ve altın renkte
-                Card(
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                    ),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
+                Box(Modifier.fillMaxWidth().tavernPanel(highlight = true, shape = RoundedCornerShape(16.dp))) {
                     Column(
                         Modifier.fillMaxWidth().padding(16.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -192,11 +194,12 @@ fun LobbyHostScreen(
                                 )
                             }
                             if (onTable) {
-                                OutlinedButton(onClick = { vm.uploadMap(map.id) }, enabled = !state.busy && !closed) {
+                                TavernOutlinedButton(onClick = { vm.uploadMap(map.id) }, enabled = !state.busy && !closed) {
                                     Text("Yeniden Yükle")
                                 }
                             } else {
-                                Button(onClick = { vm.uploadMap(map.id) }, enabled = !state.busy && !closed) {
+                                // Liste içinde ikincil düğme: alt alta çok sayıda parlak düğme göz yormasın
+                                TavernOutlinedButton(onClick = { vm.uploadMap(map.id) }, enabled = !state.busy && !closed) {
                                     Text("Masaya Koy")
                                 }
                             }
@@ -207,7 +210,7 @@ fun LobbyHostScreen(
                 // Oyuncular
                 SectionCard("Oyuncular (${state.players.size})", Icons.Filled.Person) {
                     if (state.players.isEmpty()) {
-                        Text("Henüz kimse katılmadı. Kodu oyunculara söyleyin.", style = MaterialTheme.typography.bodyMedium)
+                        EmptyState(Icons.Filled.Person, "Henüz kimse katılmadı", "Kodu oyunculara söyle ya da QR kodu okut.")
                     }
                     state.players.forEach { player ->
                         val ch = state.characters.firstOrNull { it.id == player.assignedCharacterId }
@@ -256,7 +259,7 @@ fun LobbyHostScreen(
                             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
                         }
                     }
-                    OutlinedButton(
+                    TavernOutlinedButton(
                         onClick = { onOpenCharacter(code, Routes.CHARACTER_NEW) },
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -277,7 +280,7 @@ fun LobbyHostScreen(
 
     // Uzun dinlenme onayı (yanlışlıkla basılıp savaş ortasında canlar dolmasın)
     if (confirmRest) {
-        AlertDialog(
+        TavernAlertDialog(
             onDismissRequest = { confirmRest = false },
             title = { Text("Uzun Dinlenme") },
             text = { Text("Tüm karakterlerin canı en yüksek değere çıkacak ve \"Bilinçsiz\" durumu kalkacak. Devam edilsin mi?") },
@@ -291,7 +294,7 @@ fun LobbyHostScreen(
     // Karakter atama penceresi
     assignFor?.let { player ->
         val free = state.characters.filter { it.ownerPlayerId == null || it.ownerPlayerId == player.id }
-        AlertDialog(
+        TavernAlertDialog(
             onDismissRequest = { assignFor = null },
             title = { Text("${player.displayName} için karakter seç") },
             text = {
@@ -322,28 +325,27 @@ private fun QuickTile(
     primary: Boolean = false,
     onClick: () -> Unit
 ) {
-    Card(
-        onClick = onClick,
-        colors = if (primary) {
-            CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
-            )
-        } else {
-            CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
-        },
-        modifier = modifier.height(88.dp)
+    val shape = RoundedCornerShape(14.dp)
+    Box(
+        modifier
+            .height(88.dp)
+            .clip(shape)
+            .tavernPanel(highlight = primary, shape = shape)
+            .clickable(onClick = onClick)
     ) {
         Column(
             Modifier.fillMaxSize().padding(12.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Icon(
-                icon, contentDescription = null,
-                tint = if (primary) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            Text(
+                label,
+                style = MaterialTheme.typography.titleSmall,
+                fontFamily = Cinzel,
+                fontWeight = FontWeight.SemiBold,
+                color = if (primary) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
             )
-            Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         }
     }
 }
@@ -351,10 +353,7 @@ private fun QuickTile(
 /** Başlıklı bölüm kartı (Haritalar, Oyuncular, Karakterler). */
 @Composable
 private fun SectionCard(title: String, icon: ImageVector, content: @Composable () -> Unit) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        modifier = Modifier.fillMaxWidth()
-    ) {
+    Box(Modifier.fillMaxWidth().tavernPanel()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
@@ -382,13 +381,13 @@ private fun InitialBadge(name: String) {
 
 @Composable
 private fun LobbyListItem(lobby: Lobby, onContinue: () -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
+    Column(Modifier.fillMaxWidth().tavernPanel()) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("Kod: ${lobby.code}", style = MaterialTheme.typography.titleMedium)
                 Text("Durum: ${statusText(lobby.status)}", style = MaterialTheme.typography.bodySmall)
             }
-            Button(onClick = onContinue) { Text("Devam Et") }
+            TavernOutlinedButton(onClick = onContinue) { Text("Devam Et") }
         }
     }
 }
@@ -420,7 +419,7 @@ fun LobbyJoinScreen(onBack: () -> Unit, onJoined: (lobbyCode: String) -> Unit) {
         ) {
             if (!state.joined) {
                 // ---------- 1. adım: kod + ad ----------
-                OutlinedButton(
+                TavernOutlinedButton(
                     onClick = { scanning = true },
                     modifier = Modifier.fillMaxWidth().height(56.dp)
                 ) { Text("QR Okut (kamera)") }
@@ -446,7 +445,7 @@ fun LobbyJoinScreen(onBack: () -> Unit, onJoined: (lobbyCode: String) -> Unit) {
                 state.errorMessage?.let {
                     Text(it, color = MaterialTheme.colorScheme.error)
                 }
-                Button(onClick = vm::join, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) {
+                TavernButton(onClick = vm::join, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) {
                     Text(if (state.busy) "Katılınıyor..." else "Katıl")
                 }
             } else {
@@ -463,7 +462,7 @@ fun LobbyJoinScreen(onBack: () -> Unit, onJoined: (lobbyCode: String) -> Unit) {
                 }
                 if (mine == null) {
                     free.forEach { c ->
-                        OutlinedButton(
+                        TavernOutlinedButton(
                             onClick = { vm.claim(c) },
                             enabled = !state.busy,
                             modifier = Modifier.fillMaxWidth()
@@ -471,7 +470,7 @@ fun LobbyJoinScreen(onBack: () -> Unit, onJoined: (lobbyCode: String) -> Unit) {
                     }
                 }
                 state.errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                Button(onClick = { onJoined(state.code) }, modifier = Modifier.fillMaxWidth()) {
+                TavernButton(onClick = { onJoined(state.code) }, modifier = Modifier.fillMaxWidth()) {
                     Text(if (mine != null) "Devam Et" else "Karakter Seçmeden Devam Et")
                 }
             }

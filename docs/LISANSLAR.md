@@ -11,10 +11,13 @@ Türkçe adlar ve uyarlama bu projeye aittir. Aynı kaynak gösterimi uygulamada
 
 ## Görseller
 - Resmi D&D görselleri (Monster Manual, D&D Beyond vb.) **kullanılmaz** (telifli).
-- Karolar ve NPC görselleri ekibin kendi ürettiği görsellerdir (Stable Diffusion / kendi LoRA'mız).
-- README'deki iki ekran görüntüsünde görülen **Cragmaw Hideout** haritası © Wizards of the Coast'a aittir
-  (çizim: Mike Schley). "Görselden harita" özelliğini göstermek için yalnızca deneme cihazında kullanıldı;
-  görsel dosyası bu depoda ve uygulamada **yoktur**.
+- Karo ve avatar görselleri bu proje için yapay zekâ görsel üreticileriyle hazırlandı.
+- NPC token görselleri (`assets/npc/`) bu proje için yapay zekâyla üretildi; özgün, genel fantastik tasarımlardır, resmi çizimlerden kopya değildir. Beyaz arka plan temizleme ve
+  yuvarlak madalyon çerçevesi `tools/make_npc_tokens.py` ile yapılır.
+
+## Yazı tipi
+- **Cinzel** (`res/font/cinzel.ttf`) — Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel),
+  SIL Open Font License 1.1. Lisans metni: `docs/lisanslar/Cinzel-OFL.txt`. Yalnızca başlıklarda kullanılır.
 
 ## Yazılım kütüphaneleri
 - ZXing core (Apache 2.0): lobi QR kodunu üretme.

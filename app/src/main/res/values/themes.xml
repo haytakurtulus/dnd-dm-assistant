@@ -2,6 +2,6 @@
 <resources>
 
     <style name="Theme.DnDDMAsistani" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#FF15121A</item>
+        <item name="android:windowBackground">#FF120B0B</item>
     </style>
 </resources>

@@ -1,5 +1,17 @@
 package com.example.dnddmasistani.ui.board
 
+import androidx.compose.foundation.layout.height
+import com.example.dnddmasistani.ui.theme.Night
+import androidx.compose.ui.graphics.Brush
+import com.example.dnddmasistani.ui.common.TavernToggleButton
+import com.example.dnddmasistani.ui.common.TavernAlertDialog
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.border
+import androidx.compose.ui.platform.LocalContext
+import com.example.dnddmasistani.data.tiles.NpcImages
+import com.example.dnddmasistani.ui.common.TavernButton
+import com.example.dnddmasistani.ui.common.TavernOutlinedButton
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -27,13 +39,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -91,29 +99,35 @@ fun BoardScreen(
 
             // ---------- DM araç çubuğu ----------
             if (state.isDm && state.map != null) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState())
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    FilterChip(
-                        selected = state.fogMode,
-                        onClick = vm::toggleFogMode,
-                        label = { Text("Sis Aç/Kapat") }
-                    )
-                    FilterChip(
-                        selected = state.autoVision,
-                        onClick = vm::toggleAutoVision,
-                        label = { Text("Oto Görüş") }
-                    )
-                    OutlinedButton(onClick = { showNpcDialog = true }) { Text("NPC Ekle") }
-                    OutlinedButton(onClick = { showTokenList = true }) { Text("Tokenlar") }
-                    if (onOpenGmPanel != null) {
-                        OutlinedButton(onClick = { onOpenGmPanel(lobbyCode) }) { Text("Gizli Panel") }
+                // Hepsi aynı yükseklikte; sağ kenardaki solma "kaydırınca devamı var" ipucu verir
+                val toolMod = Modifier.height(38.dp)
+                val toolPad = PaddingValues(horizontal = 12.dp)
+                Box {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState())
+                            .padding(start = 8.dp, end = 24.dp, top = 4.dp, bottom = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        TavernToggleButton(state.fogMode, vm::toggleFogMode, toolMod, toolPad) { Text("Sis Aç/Kapat") }
+                        TavernToggleButton(state.autoVision, vm::toggleAutoVision, toolMod, toolPad) { Text("Oto Görüş") }
+                        TavernOutlinedButton({ showNpcDialog = true }, toolMod, contentPadding = toolPad) { Text("NPC Ekle") }
+                        TavernOutlinedButton({ showTokenList = true }, toolMod, contentPadding = toolPad) { Text("Tokenlar") }
+                        if (onOpenGmPanel != null) {
+                            TavernOutlinedButton({ onOpenGmPanel(lobbyCode) }, toolMod, contentPadding = toolPad) {
+                                Text("Gizli Panel")
+                            }
+                        }
                     }
+                    Box(
+                        Modifier
+                            .align(Alignment.CenterEnd)
+                            .width(28.dp)
+                            .height(46.dp)
+                            .background(Brush.horizontalGradient(listOf(Color.Transparent, Night)))
+                    )
                 }
                 if (state.fogMode) {
                     Text(
@@ -139,7 +153,11 @@ fun BoardScreen(
                         )
                         // DM sırayı masadan ayrılmadan ilerletebilir (İnisiyatif ekranına gitmeye gerek yok)
                         if (state.isDm) {
-                            TextButton(onClick = vm::nextTurn) { Text("Sonraki Tur") }
+                            TavernOutlinedButton(
+                                onClick = vm::nextTurn,
+                                modifier = Modifier.padding(end = 8.dp).height(36.dp),
+                                contentPadding = PaddingValues(horizontal = 12.dp)
+                            ) { Text("Sonraki Tur") }
                         }
                     }
                 }
@@ -219,7 +237,7 @@ fun BoardScreen(
 
     if (showTokenList) {
         val tokens = state.map?.tokens.orEmpty()
-        AlertDialog(
+        TavernAlertDialog(
             onDismissRequest = { showTokenList = false },
             title = { Text("Tokenlar") },
             text = {
@@ -274,7 +292,7 @@ fun BoardScreen(
 
     // DM: harita geçişi onayı
     state.pendingExit?.let { exit ->
-        AlertDialog(
+        TavernAlertDialog(
             onDismissRequest = vm::dismissExit,
             title = { Text("Harita geçişi") },
             text = {
@@ -284,7 +302,7 @@ fun BoardScreen(
                         "başlangıç noktasında başlar."
                 )
             },
-            confirmButton = { Button(onClick = vm::applyExit) { Text("Geç") } },
+            confirmButton = { TavernButton(onClick = vm::applyExit) { Text("Geç") } },
             dismissButton = { TextButton(onClick = vm::dismissExit) { Text("Şimdi değil") } }
         )
     }
@@ -301,7 +319,7 @@ fun BoardScreen(
 
     // Oyuncuya DM mesajı
     state.broadcast?.let { message ->
-        AlertDialog(
+        TavernAlertDialog(
             onDismissRequest = vm::dismissBroadcast,
             title = { Text("DM'den Mesaj") },
             text = { Text(message) },
@@ -310,7 +328,7 @@ fun BoardScreen(
     }
 
     state.errorMessage?.let { message ->
-        AlertDialog(
+        TavernAlertDialog(
             onDismissRequest = vm::dismissError,
             title = { Text("Uyarı") },
             text = { Text(message) },
@@ -333,41 +351,36 @@ private fun TurnPortrait(name: String, avatarBase64: String?, isNpc: Boolean, mo
         shadowElevation = 6.dp,
         modifier = modifier
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(10.dp).width(112.dp)
+        // Yatay, küçük kart: haritayı az kapatsın. Solda yuvarlak portre, sağda "SIRA" + ad.
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.padding(start = 8.dp, end = 14.dp, top = 8.dp, bottom = 8.dp).widthIn(max = 200.dp)
         ) {
-            Text("SIRA", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+            val ring = Modifier.size(48.dp).clip(CircleShape).border(1.5.dp, MaterialTheme.colorScheme.primary, CircleShape)
             if (avatar != null) {
-                Image(
-                    bitmap = avatar,
-                    contentDescription = name,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.padding(top = 4.dp).size(96.dp).clip(RoundedCornerShape(12.dp))
-                )
+                Image(bitmap = avatar, contentDescription = name, contentScale = ContentScale.Crop, modifier = ring)
             } else {
                 Box(
                     contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .padding(top = 4.dp)
-                        .size(96.dp)
-                        .clip(CircleShape)
-                        .background(if (isNpc) Color(0xFFC62828) else Color(0xFF1565C0))
+                    modifier = ring.background(if (isNpc) Color(0xFF8E2A2A) else Color(0xFF1E3A5F))
                 ) {
                     Text(
                         name.trim().take(1).uppercase(),
-                        style = MaterialTheme.typography.displaySmall,
+                        style = MaterialTheme.typography.titleLarge,
                         color = Color.White
                     )
                 }
             }
-            Text(
-                name,
-                style = MaterialTheme.typography.titleSmall,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 6.dp)
-            )
+            Column {
+                Text("SIRA", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                Text(
+                    name,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
     }
 }
@@ -403,13 +416,13 @@ private fun AddNpcDialog(
             onDismiss = { showPicker = false }
         )
     }
-    AlertDialog(
+    TavernAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("NPC Ekle") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { showPicker = true }, modifier = Modifier.fillMaxWidth()) {
-                    Text("Hazır listeden seç (Goblin, Kurt ...)")
+                TavernOutlinedButton(onClick = { showPicker = true }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Hazır listeden seç (Goblin, Kurt…)")
                 }
                 template?.let {
                     Text(
@@ -424,21 +437,22 @@ private fun AddNpcDialog(
                     singleLine = true
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    NumberField(hp, { hp = it }, "Can (isteğe bağlı)", Modifier.weight(1f))
-                    NumberField(ac, { ac = it }, "AC (isteğe bağlı)", Modifier.weight(1f))
+                    NumberField(hp, { hp = it }, "Can", Modifier.weight(1f))
+                    NumberField(ac, { ac = it }, "AC", Modifier.weight(1f))
                 }
                 Text(
-                    "Can girersen tokenın üstünde yalnızca sana görünen bir can çubuğu çıkar.",
+                    "Can ve AC isteğe bağlı. Can girersen tokenın üstünde yalnızca sana görünen bir can çubuğu çıkar.",
                     style = MaterialTheme.typography.bodySmall
                 )
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                // Kutucuğun 48dp dokunma alanı yüzünden içeride durmasın diye sola kaydırılır
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.offset(x = (-12).dp)) {
                     Checkbox(checked = hidden, onCheckedChange = { hidden = it })
                     Text("Gizli (oyunculara görünmez)")
                 }
             }
         },
         confirmButton = {
-            Button(
+            TavernButton(
                 onClick = {
                     onAdd(name, hidden, hp.toIntOrNull()?.takeIf { it > 0 }, ac.toIntOrNull()?.takeIf { it > 0 }, template?.id)
                 },
@@ -452,19 +466,31 @@ private fun AddNpcDialog(
 /** Hazır yaratık listesi (SRD 5.1, zorluk derecesine göre sıralı). */
 @Composable
 private fun TemplatePickerDialog(onPick: (NpcTemplate) -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
+    val context = LocalContext.current
+    TavernAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Hazır yaratıklar") },
         text = {
-            LazyColumn(Modifier.heightIn(max = 420.dp)) {
+            LazyColumn(Modifier.heightIn(max = 420.dp), contentPadding = PaddingValues(bottom = 8.dp)) {
                 items(NpcTemplates.all, key = { it.id }) { t ->
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { onPick(t) }
-                            .padding(vertical = 10.dp)
+                            .padding(vertical = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
+                        // Token görseli varsa küçük resmi, yoksa baş harfi
+                        val img = remember(t.id) { NpcImages.load(context, t.id) }
+                        if (img != null) {
+                            Image(img, contentDescription = null, modifier = Modifier.size(44.dp))
+                        } else {
+                            Box(
+                                Modifier.size(44.dp).background(MaterialTheme.colorScheme.surfaceVariant, CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) { Text(t.name.take(1), color = MaterialTheme.colorScheme.primary) }
+                        }
                         Column(Modifier.weight(1f)) {
                             Text(t.name, style = MaterialTheme.typography.titleSmall)
                             Text(
@@ -472,9 +498,12 @@ private fun TemplatePickerDialog(onPick: (NpcTemplate) -> Unit, onDismiss: () ->
                                 style = MaterialTheme.typography.bodySmall
                             )
                         }
-                        Text("Can ${t.hp}  AC ${t.ac}", style = MaterialTheme.typography.bodyMedium)
+                        Column(Modifier.width(56.dp), horizontalAlignment = Alignment.End) {
+                            Text("Can ${t.hp}", style = MaterialTheme.typography.bodySmall)
+                            Text("AC ${t.ac}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                        }
                     }
-                    HorizontalDivider()
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 }
             }
         },
@@ -510,7 +539,7 @@ private fun NpcCardDialog(
     var hpText by remember(token.hpMax) { mutableStateOf(token.hpMax?.toString().orEmpty()) }
     var acText by remember(token.ac) { mutableStateOf(token.ac?.toString().orEmpty()) }
     var editing by remember { mutableStateOf(token.hpMax == null) }
-    AlertDialog(
+    TavernAlertDialog(
         onDismissRequest = onClose,
         title = { Text(token.name.ifBlank { "NPC" }) },
         text = {
@@ -528,7 +557,7 @@ private fun NpcCardDialog(
                     if (cur <= 0) Text("Yere serildi", color = MaterialTheme.colorScheme.error)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf(-5, -1, 1, 5).forEach { d ->
-                            OutlinedButton(
+                            TavernOutlinedButton(
                                 onClick = { onHp(d) },
                                 contentPadding = PaddingValues(horizontal = 10.dp),
                                 modifier = Modifier.weight(1f)
@@ -541,7 +570,7 @@ private fun NpcCardDialog(
                         NumberField(hpText, { hpText = it }, "Maks. can", Modifier.weight(1f))
                         NumberField(acText, { acText = it }, "AC", Modifier.weight(1f))
                     }
-                    Button(onClick = {
+                    TavernButton(onClick = {
                         onStats(hpText.toIntOrNull()?.takeIf { it > 0 }, acText.toIntOrNull()?.takeIf { it > 0 })
                         editing = false
                     }) { Text("Kaydet (can dolar)") }
@@ -570,7 +599,7 @@ private fun TriggerConfirmDialog(
         TriggerAction.SHOW_MESSAGE -> "Oyunculara mesaj gösterilecek: ${trigger.secret.triggerPayload.orEmpty()}"
         else -> "Tanımlı eylem yok."
     }
-    AlertDialog(
+    TavernAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Tetikleyici") },
         text = {
@@ -580,7 +609,7 @@ private fun TriggerConfirmDialog(
                 Text(action)
             }
         },
-        confirmButton = { Button(onClick = onApply) { Text("Uygula") } },
+        confirmButton = { TavernButton(onClick = onApply) { Text("Uygula") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Yoksay") } }
     )
 }

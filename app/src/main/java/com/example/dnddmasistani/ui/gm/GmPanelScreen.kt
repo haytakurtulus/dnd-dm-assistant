@@ -1,5 +1,8 @@
 package com.example.dnddmasistani.ui.gm
 
+import com.example.dnddmasistani.ui.common.tavernPanel
+import com.example.dnddmasistani.ui.common.TavernButton
+import com.example.dnddmasistani.ui.common.TavernOutlinedButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,12 +13,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
@@ -83,7 +83,7 @@ fun GmPanelScreen(lobbyCode: String, onBack: () -> Unit) {
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         state.message?.let { msg ->
-                            Card(Modifier.fillMaxWidth()) {
+                            Column(Modifier.fillMaxWidth().tavernPanel()) {
                                 Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Text(msg, Modifier.weight(1f))
                                     TextButton(onClick = vm::dismissMessage) { Text("Tamam") }
@@ -150,9 +150,9 @@ fun GmPanelScreen(lobbyCode: String, onBack: () -> Unit) {
                             }
 
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Button(onClick = vm::save) { Text("Kaydet") }
+                                TavernButton(onClick = vm::save) { Text("Kaydet") }
                                 if (draft.triggerType != null && draft.isTriggered) {
-                                    OutlinedButton(onClick = vm::resetTrigger) { Text("Tetikleyiciyi Sıfırla") }
+                                    TavernOutlinedButton(onClick = vm::resetTrigger) { Text("Tetikleyiciyi Sıfırla") }
                                 }
                             }
                         }
@@ -166,7 +166,7 @@ fun GmPanelScreen(lobbyCode: String, onBack: () -> Unit) {
                         hidden.forEach { (id, token) ->
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(token.name, Modifier.weight(1f))
-                                Button(onClick = { vm.revealNpc(id) }) { Text("Görünür yap") }
+                                TavernButton(onClick = { vm.revealNpc(id) }) { Text("Görünür yap") }
                             }
                         }
                     }

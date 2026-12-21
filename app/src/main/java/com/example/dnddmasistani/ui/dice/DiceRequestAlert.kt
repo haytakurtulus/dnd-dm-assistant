@@ -1,6 +1,6 @@
 package com.example.dnddmasistani.ui.dice
 
-import androidx.compose.material3.AlertDialog
+import com.example.dnddmasistani.ui.common.TavernAlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -86,7 +86,7 @@ fun DiceRequestAlert(lobbyCode: String, onOpenDice: () -> Unit) {
         .lastOrNull() ?: return
 
     val left = current.remainingSeconds(nowMs)
-    AlertDialog(
+    TavernAlertDialog(
         onDismissRequest = { dismissed = dismissed + current.id },
         title = { Text("Zar İsteği!") },
         text = {

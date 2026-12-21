@@ -1,5 +1,7 @@
 package com.example.dnddmasistani.ui.tiles
 
+import com.example.dnddmasistani.ui.common.TavernAlertDialog
+import com.example.dnddmasistani.ui.common.TavernButton
 import android.app.Application
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -13,8 +15,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -41,7 +41,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-// SAHİBİ: map-tile-agent (M1 Karo Kütüphanesi; M3 için bkz. TileImportScreen.kt)
+// M1 Karo Kütüphanesi; M3 için bkz. TileImportScreen.kt
 
 /** M1 — ekranın durumunu tutar: karo türleri ve varyantları. */
 class TileLibraryViewModel(app: Application) : AndroidViewModel(app) {
@@ -75,7 +75,7 @@ fun TileLibraryScreen(
 
     AppScaffold(title = "Karo Kütüphanesi", onBack = onBack) { modifier ->
         Column(modifier.fillMaxSize()) {
-            Button(
+            TavernButton(
                 onClick = onImportTile,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
             ) { Text("Özel Karo İçe Aktar") }
@@ -123,7 +123,7 @@ fun TileLibraryScreen(
     }
 
     tileToDelete?.let { tile ->
-        AlertDialog(
+        TavernAlertDialog(
             onDismissRequest = { tileToDelete = null },
             title = { Text("Özel karo silinsin mi?") },
             text = { Text("\"${tile.label}\" karosu cihazdan silinecek. Haritalarda kullanılıyorsa gri kare görünür.") },
